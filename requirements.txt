@@ -1,14 +1,16 @@
-requests>=2.28.1
-okta>=2.8.0
+requests>=2.34.2
+okta>=3.4.7
 ldap3>=2.9.1
-awscrt==0.13.8 
-boto3==1.24.17 
-botocore==1.27.17 
-jmespath==1.0.1 
-python-dateutil==2.8.2 
-s3transfer==0.6.0 
-six==1.16.0 
-urllib3==1.26.9
+awscrt==0.38.3
+boto3==1.45.8
+botocore==1.45.8
+jmespath==1.1.0
+python-dateutil==4.0.0
+s3transfer==0.19.5
+six==1.17.0
+urllib3==2.8.1
 twitchirc==1.2
 twilio==3.4.5
-regex==2022.10.31
+regex==2026.12.23
+aiohttp>=3.14.5 # transitive, minimum patched version
+pyasn1>=0.6.5 # transitive, minimum patched version

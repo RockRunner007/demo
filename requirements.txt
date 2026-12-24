@@ -10,7 +10,7 @@ s3transfer==0.19.5
 six==1.17.0
 urllib3==2.8.1
 twitchirc==1.8.4
-twilio==9.14.1
+twilio==3.4.5
 regex==2026.12.23
 aiohttp>=3.14.5 # transitive, minimum patched version
 pyasn1>=0.6.5 # transitive, minimum patched version

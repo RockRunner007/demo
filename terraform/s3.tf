@@ -34,7 +34,7 @@ resource "aws_s3_bucket" "bucket" {
   bucket = "incoming-${data.aws_caller_identity.current.account_id}-${data.aws_region.current.name}"
 }
 # Access logs for the bucket above
-resource "aws_s3_bucket" "bucket_logs" {
+resource "aws_s3_bucket" "bucket_logs" { # NOSONAR: a log bucket does not log to itself
   bucket = "${aws_s3_bucket.bucket.bucket}-logs"
 }
 resource "aws_s3_bucket_public_access_block" "bucket_logs" {

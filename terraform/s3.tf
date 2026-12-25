@@ -4,6 +4,7 @@ data "aws_partition" "current" {}
 
 resource "aws_kms_key" "key" {
   deletion_window_in_days = 7
+  enable_key_rotation     = true
   policy = jsonencode({
     Statement = [
       {

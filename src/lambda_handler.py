@@ -2,9 +2,10 @@ import json
 import boto3
 import twitchirc 
 import twilio
+from botocore.config import Config
 from botocore.exceptions import ClientError
 
-s3 = boto3.client('s3')
+s3 = boto3.client('s3', config=Config(connect_timeout=5, read_timeout=10))
 
 def lambda_handler(event, context):
 

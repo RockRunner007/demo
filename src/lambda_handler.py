@@ -12,7 +12,8 @@ def lambda_handler(event, context):
         response = s3.put_object(
                 Body=b'incoming!',
                 Bucket='arn:aws:s3::{account}:accesspoint/muyuekhu5pmn5.mrap',
-                Key='accesspoint/incoming.txt'
+                Key='accesspoint/incoming.txt',
+                ExpectedBucketOwner=context.invoked_function_arn.split(':')[4]
                 )
         return {
             'statusCode': 200,

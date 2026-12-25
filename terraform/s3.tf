@@ -33,6 +33,78 @@ resource "aws_kms_key" "key" {
 resource "aws_s3_bucket" "bucket" {
   bucket = "incoming-${data.aws_caller_identity.current.account_id}-${data.aws_region.current.name}"
 }
+# Access logs for the bucket above
+resource "aws_s3_bucket" "bucket_logs" {
+  bucket = "${aws_s3_bucket.bucket.bucket}-logs"
+}
+resource "aws_s3_bucket_public_access_block" "bucket_logs" {
+  bucket = aws_s3_bucket.bucket_logs.id
+
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+resource "aws_s3_bucket_versioning" "bucket_logs" {
+  bucket = aws_s3_bucket.bucket_logs.id
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
+resource "aws_s3_bucket_lifecycle_configuration" "bucket_logs" {
+  bucket = aws_s3_bucket.bucket_logs.id
+  rule {
+    id     = "expire-access-logs"
+    status = "Enabled"
+    filter {}
+    expiration {
+      days = 90
+    }
+    noncurrent_version_expiration {
+      noncurrent_days = 1
+    }
+  }
+}
+resource "aws_s3_bucket_policy" "bucket_logs" {
+  bucket = aws_s3_bucket.bucket_logs.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid       = "DenyNonHttpsAccess"
+        Effect    = "Deny"
+        Principal = "*"
+        Action    = "s3:*"
+        Resource = [
+          aws_s3_bucket.bucket_logs.arn,
+          "${aws_s3_bucket.bucket_logs.arn}/*"
+        ]
+        Condition = {
+          Bool = {
+            "aws:SecureTransport" = "false"
+          }
+        }
+      },
+      {
+        Sid       = "AllowS3LogDelivery"
+        Effect    = "Allow"
+        Principal = { Service = "logging.s3.amazonaws.com" }
+        Action    = "s3:PutObject"
+        Resource  = "${aws_s3_bucket.bucket_logs.arn}/*"
+        Condition = {
+          ArnLike = {
+            "aws:SourceArn" = aws_s3_bucket.bucket.arn
+          }
+        }
+      }
+    ]
+  })
+}
+resource "aws_s3_bucket_logging" "bucket" {
+  bucket        = aws_s3_bucket.bucket.id
+  target_bucket = aws_s3_bucket.bucket_logs.id
+  target_prefix = "access-logs/"
+}
 resource "aws_s3_bucket_versioning" "versioning" {
   bucket = aws_s3_bucket.bucket.id
   versioning_configuration {

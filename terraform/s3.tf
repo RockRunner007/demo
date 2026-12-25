@@ -65,40 +65,41 @@ resource "aws_s3_bucket_lifecycle_configuration" "bucket_logs" {
     }
   }
 }
+data "aws_iam_policy_document" "bucket_logs" {
+  statement {
+    sid       = "DenyNonHttpsAccess"
+    effect    = "Deny"
+    actions   = ["s3:*"]
+    resources = [aws_s3_bucket.bucket_logs.arn, "${aws_s3_bucket.bucket_logs.arn}/*"]
+    principals {
+      type        = "*"
+      identifiers = ["*"]
+    }
+    condition {
+      test     = "Bool"
+      variable = "aws:SecureTransport"
+      values   = ["false"]
+    }
+  }
+  statement {
+    sid       = "AllowS3LogDelivery"
+    effect    = "Allow"
+    actions   = ["s3:PutObject"]
+    resources = ["${aws_s3_bucket.bucket_logs.arn}/*"]
+    principals {
+      type        = "Service"
+      identifiers = ["logging.s3.amazonaws.com"]
+    }
+    condition {
+      test     = "ArnLike"
+      variable = "aws:SourceArn"
+      values   = [aws_s3_bucket.bucket.arn]
+    }
+  }
+}
 resource "aws_s3_bucket_policy" "bucket_logs" {
   bucket = aws_s3_bucket.bucket_logs.id
-  policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [
-      {
-        Sid       = "DenyNonHttpsAccess"
-        Effect    = "Deny"
-        Principal = "*"
-        Action    = "s3:*"
-        Resource = [
-          aws_s3_bucket.bucket_logs.arn,
-          "${aws_s3_bucket.bucket_logs.arn}/*"
-        ]
-        Condition = {
-          Bool = {
-            "aws:SecureTransport" = "false"
-          }
-        }
-      },
-      {
-        Sid       = "AllowS3LogDelivery"
-        Effect    = "Allow"
-        Principal = { Service = "logging.s3.amazonaws.com" }
-        Action    = "s3:PutObject"
-        Resource  = "${aws_s3_bucket.bucket_logs.arn}/*"
-        Condition = {
-          ArnLike = {
-            "aws:SourceArn" = aws_s3_bucket.bucket.arn
-          }
-        }
-      }
-    ]
-  })
+  policy = data.aws_iam_policy_document.bucket_logs.json
 }
 resource "aws_s3_bucket_logging" "bucket" {
   bucket        = aws_s3_bucket.bucket.id

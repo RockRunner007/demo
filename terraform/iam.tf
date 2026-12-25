@@ -18,9 +18,13 @@ resource "aws_iam_policy" "ecr-ci-user" {
           "ecr:CompleteLayerUpload",
           "ecr:CreateRepository",
           "ecr:DescribeRepositories",
-          "ecr:GetAuthorizationToken",
           "ecr:SetRepositoryPolicy"
       ],
+      "Resource": "arn:aws:ecr:*:${data.aws_caller_identity.current.account_id}:repository/*"
+    },
+    {
+      "Effect": "Allow",
+      "Action": "ecr:GetAuthorizationToken",
       "Resource": "*"
     }
   ]
